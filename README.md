@@ -81,8 +81,8 @@ With a limit on machines, the same full search costs more than its actions:
 a state whose machine was handed back is rebuilt by replaying its route. At
 depth 5 with 24 machines it takes 877 steps and 699 forks rather than 635 of
 each, because 64 rebuilds replay 242 steps. Against the tree search's 3,905
-that is 77.5% of the steps and 82.1% of the forks saved, not 83.7%. The run prints all three, because counting
-only the actions would hide the replays. Reproduce it with
+that is 77.5% of the steps and 82.1% of the forks saved, not 83.7%. The run
+prints all three, because counting only the actions would hide the replays. Reproduce it with
 `PARLY_FULL=1 PARLY_MAX_LIVE=24 npm run check -- 5`.
 `npm start` uses a limit
 of 24 by default but also stops at the first target, where nothing is deep
