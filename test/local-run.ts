@@ -1,7 +1,8 @@
 /**
  * Runs the search with a stand-in for virtax, so the merge rule can be
- * checked without a server. The numbers it prints are the same ones the real
- * run reports; only the machines are fake here.
+ * checked without a server. The numbers it prints are the same ones the
+ * fake-cluster run reports; only the machines are fake here. This line says
+ * "real run" once there has been one.
  */
 
 import { search } from "../src/search.ts";

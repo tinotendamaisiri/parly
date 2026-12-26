@@ -1,7 +1,10 @@
 .virtax/
+# The installer can write its state, with the API key, outside .virtax if it
+# is run from another folder.
 .virtax-state/
 node_modules/
 .env*
 *.log
-.DS_Store
+# Event logs from a run (PARLY_LOG). Add an exception if one is published.
 *.jsonl
+.DS_Store

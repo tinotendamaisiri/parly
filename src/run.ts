@@ -21,6 +21,7 @@ const DEPTH = whole("PARLY_DEPTH", process.env.PARLY_DEPTH, 5, 1);
 const MAX_LIVE = whole("PARLY_MAX_LIVE", process.env.PARLY_MAX_LIVE, 24, 3);
 /** PARLY_FULL=1 searches the whole space rather than stopping at the target. */
 const STOP_AT_TARGET = process.env.PARLY_FULL !== "1";
+
 /** set once a stop has been asked for, so the exit code is decided in one place */
 let stopping = false;
 
@@ -138,13 +139,19 @@ async function main() {
     // the run is measured against the one machine that actually booted.
     const health = `require("http").get({host:"127.0.0.1",port:7471,path:"/health"},r=>{let b="";r.setEncoding("utf8");r.on("data",c=>{b+=c});r.on("end",()=>{process.stdout.write(b);process.exit(r.statusCode===200?0:1)})}).on("error",()=>process.exit(1))`;
     let bootId = "";
-    for (let tries = 0; ; tries += 1) {
-      const ran = await api.machine.exec(root.machine, ["node", "-e", health], { timeout: 30 });
+    const waitingSince = Date.now();
+    for (let tries = 1; ; tries += 1) {
+      const ran = await api.machine.exec(root.machine, ["node", "-e", health], { timeout: 5 });
       if (ran.code === 0) {
         bootId = Buffer.from(ran.output).toString().trim();
         break;
       }
-      if (tries > 30) throw new Error("the server inside the root machine never came up");
+      if (tries >= 30) {
+        const waited = ((Date.now() - waitingSince) / 1000).toFixed(0);
+        throw new Error(
+          `the server inside the root machine never answered: ${tries} tries over ${waited} s`,
+        );
+      }
       await new Promise((done) => setTimeout(done, 500));
     }
     if (!bootId) throw new Error("the root machine's server reported no boot id");
@@ -163,6 +170,10 @@ async function main() {
       actions: () => reagents,
       isTarget,
       maxDepth: DEPTH,
+      // A cap on states, not on machines: PARLY_MAX_LIVE limits machines.
+      // Reaching it means the search stopped early and the graph is partial,
+      // which the stop reason says. Depth 5 finds 256 states and depth 6 474,
+      // so it is a guard rather than a setting that bites.
       maxBranches: 500,
       maxLiveMachines: MAX_LIVE,
       stopAtTarget: STOP_AT_TARGET,
@@ -194,6 +205,9 @@ async function main() {
     console.log(`  start to running     ${per(fleet.stats.startMs)}`);
     console.log(`wall clock             ${seconds} s`);
     console.log(`stopped because        ${result.stopReason}`);
+    if (result.stopReason.startsWith("reached the limit of")) {
+      console.log("states that were still waiting were never expanded");
+    }
 
     // The fork times go in the log too, so the video's figures and the run's
     // own report cannot drift apart.

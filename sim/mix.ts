@@ -3,7 +3,7 @@
  *
  * This runs inside each machine. It is deliberately small and deterministic,
  * because the point of the demo is the search, not the chemistry. What
- * matters is the property every real search space has: different orders often
+ * matters is a property many search spaces have: different orders often
  * reach the same state, and then they merge. Some do not, because reactions
  * compete for the same reagent, and Parly keeps those apart.
  *

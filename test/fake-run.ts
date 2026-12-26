@@ -1,10 +1,11 @@
 /**
  * The same search, against the real virtax client.
  *
- * virtax ships a fake control plane (`virtax/testing`) that answers at the
- * wire exactly as the real one does, so this exercises the real SDK: real
- * points, real machines made from points, real device rules, real refusals.
- * Only the cluster underneath is in memory, so it needs no server.
+ * virtax ships a fake control plane (`virtax/testing`) that the real SDK
+ * talks to over the wire. The client and its calls are real, and so are its
+ * refusals; the machines, points and memory are not. It needs no server, and
+ * it cannot catch a call that a real cluster would accept but a real kernel
+ * would not: test/fork-disk.ts is there for that.
  *
  * The vessel lives in the exec handler. A machine made from a point inherits
  * its parent's vessel, because that is what a point means: the child carries
@@ -71,8 +72,7 @@ function watch(api: any): void {
  * The vessel a machine starts life with: the vessel of the machine whose
  * point it was made from, or an empty one for the root. A machine made from
  * a point carries on from its parent's memory, so its vessel is its parent's.
- * The fork names a point after the child it is for, which is how the two are
- * tied together here.
+ * The parentage comes from the calls `watch` sees, not from any name.
  */
 function vesselOf(id: string): Mixture {
   const held = vessels.get(id);

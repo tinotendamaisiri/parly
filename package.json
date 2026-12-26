@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "A search that forks a machine for every new state, and merges them back when two paths reach the same one.",
+  "description": "A search that forks a live machine for every action, and merges the branches that reach the same state.",
   "scripts": {
     "check": "node --experimental-strip-types test/local-run.ts",
     "start": "node --experimental-strip-types src/run.ts",
