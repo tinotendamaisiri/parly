@@ -1,0 +1,20 @@
+{
+  "name": "parly",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A search that forks a machine for every new state, and merges them back when two paths reach the same one.",
+  "scripts": {
+    "check": "node --experimental-strip-types test/local-run.ts",
+    "start": "node --experimental-strip-types src/run.ts",
+    "check:sdk": "node --experimental-strip-types test/fake-run.ts",
+    "check:fork": "node --experimental-strip-types test/fork-disk.ts",
+    "check:cleanup": "node --experimental-strip-types test/cleanup.ts"
+  },
+  "engines": {
+    "node": ">=22.6"
+  },
+  "dependencies": {
+    "virtax": "0.1.21"
+  }
+}

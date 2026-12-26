@@ -1,0 +1,7 @@
+.virtax/
+.virtax-state/
+node_modules/
+.env*
+*.log
+.DS_Store
+*.jsonl
