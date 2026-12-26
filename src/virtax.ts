@@ -276,7 +276,7 @@ export class Fleet {
     const machine = held?.machine ?? (await this.byName(name).catch(() => undefined));
     if (machine) {
       try {
-        await this.client.machine.stop(machine, { wait: true, ...this.waiting() });
+        await this.client.machine.stop(machine, { force: true, wait: true, ...this.waiting() });
         await this.client.machine.remove(machine, { disks: "all" });
         this.held.delete(name);
       } catch (err) {
@@ -381,7 +381,9 @@ export class Fleet {
     if (already) return already;
 
     const work = (async () => {
-      await this.client.machine.stop(branch.machine, { wait: true, ...this.waiting() });
+      // Ended at once: a branch is thrown away, so nothing in it needs a clean
+      // shutdown, and asking for one costs up to 10 seconds a machine.
+      await this.client.machine.stop(branch.machine, { force: true, wait: true, ...this.waiting() });
       await this.client.machine.remove(branch.machine, { disks: "all" });
       this.held.delete(branch.id);
       this.stats.machinesStopped += 1;
@@ -474,7 +476,7 @@ export class Fleet {
     // Points first: a point holds frozen disks, which cannot go before it.
     await take("point", () => this.client.point.list(), (p) => this.client.point.remove(p));
     await take("machine", () => this.client.machine.list(), async (m) => {
-      await this.client.machine.stop(m, { wait: true, ...this.waiting() }).catch(() => {});
+      await this.client.machine.stop(m, { force: true, wait: true, ...this.waiting() }).catch(() => {});
       await this.client.machine.remove(m, { disks: "all" });
       this.stats.machinesStopped += 1;
     });
