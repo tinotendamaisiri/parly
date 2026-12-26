@@ -375,9 +375,10 @@ simply kept running, holding the server's memory, until we removed them more
 than ten hours later.
 
 Every machine a run makes carries that run's tag in its name, so they are
-easy to find and remove afterwards by hand, and the run's warning names them. What would fix it properly is a machine that expires by itself, and
-virtax 0.1.21 has no such option on `machine.create`, so Parly cannot ask for
-one. Until it does, a long run wants a driver that will not sleep.
+easy to find and remove afterwards by hand, and the run's warning names
+them. What would fix it properly is a machine that expires by itself, and
+virtax 0.1.21 has no such option on `machine.create`, so Parly cannot ask
+for one. Until it does, a long run wants a driver that will not sleep.
 
 **The depth-6 search does not finish against virtax's fake control plane.**
 Node's HTTP/2 client gives up after about a thousand cancelled streams, which
@@ -386,8 +387,8 @@ depth 6 on a real cluster is untested, and nothing here claims it.
 
 **The limits on a run are the server's, not the search's.** The figures
 above were measured at eight machines at once, a limit we chose to stay well
-inside 7.7 GiB at 512 MiB each, not one we found by reaching it. Nothing here says what Parly does on a large cluster,
-because we have not had one.
+inside 7.7 GiB at 512 MiB each, not one we found by reaching it. Nothing
+here says what Parly does on a large cluster, because we have not had one.
 
 ## What is new, and what was not
 
