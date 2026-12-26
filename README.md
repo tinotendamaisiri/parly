@@ -167,7 +167,45 @@ empty network behind. The other seven end with nothing on the cluster at all.
 
 The fork time it reports there is the client's own cost against an in-memory
 cluster and says nothing about forking, so it is not quoted here. Real fork
-timings need the server.
+timings are in the next section.
+
+### On a real server
+
+Run on 26 December 2026 on a Vultr VX1 with 2 vCPUs and 8 GiB, Ubuntu 24.04,
+kernel 6.17, virtax 0.1.21, built by `scripts/install.sh all`, driven from a
+laptop over an SSH tunnel, at a limit of 8 machines:
+
+```
+depth 3, whole space, limit 8 machines
+actions tried            105
+distinct states           56
+branches merged back      50
+states rebuilt            10
+forks                    115
+steps                    125
+machines started         116
+machines at once (most)    8
+forks that failed          0
+wall clock              225 s
+```
+
+It found the same 56 states by the same first routes as the stand-in, and the
+same 50 merges, compared one by one from the two logs. Against the tree
+search's 155 actions that is 32.3% of the actions saved, 25.8% of the forks
+and 19.4% of the steps; the three differ because the 10 rebuilds replay
+steps, and all three are given for the reason the capped runs above give
+them.
+
+A fork took 560 ms on average: 165 ms to capture the point, 130 ms to copy
+the disk, 264 ms from create to running. Those are this server's numbers,
+measured over a tunnel, not virtax's.
+
+Memory was the reason for the limit of 8 rather than the default 24: 24
+machines at 512 MiB is 12 GiB on a host with 7.7 GiB. In the run itself, 8
+machines came to about 1.9 GiB, because copies share most of their memory.
+
+`vx node list` reported this cluster's ingress node as dead. Parly does not
+use ingress and the run was unaffected; we did not find out why.
 
 ## Does a fork really carry the vessel?
 
@@ -189,11 +227,18 @@ root's memory
 One machine boots in a whole run. Every other machine is a fork, and reports
 the first one's id.
 
-**This check has not yet run against a real cluster.** On the fake control
-plane the memory is simulated, so the check passes there without proving
-anything about forking; it is in the code so that the first real run either
-confirms the claim or stops with a reason. The first real run will be
-recorded here, whichever way it goes.
+**On a real cluster, it holds.** Before the search was run at all, a separate
+program forked a running machine on the server by hand and compared the two.
+The child reported the parent's random id, its count of 3, the same process
+id and the same kernel boot id, and held a 5 MB file written seconds before
+the capture, intact. Afterwards the two moved apart, 3 and 4, and a fork of
+the fork carried on from 4. That last part matters as much as the first: a
+fork that inherits but cannot then diverge would be useless for a search.
+
+In the depth-3 run above, all 125 steps passed the check and every machine
+reported the one boot id, `53b9abe6-6605-4da9-b66f-6ad8035cb89f`. On the fake
+control plane the memory is simulated, so the check passes there without
+proving anything; on the server it is the claim, tested 125 times.
 
 ### Where routes genuinely differ
 
@@ -263,9 +308,11 @@ export VIRTAX_API_KEY="$(cat .virtax/.virtax-state/api-key)"
 npm ci && npm start
 ```
 
-**The install script has not yet run on a real server.** It has passed a
-simulated server run and a dry run of virtax's own installer. The first real
-run will be recorded here.
+`scripts/install.sh all` ran on a real server for the first time on 26
+December 2026, on a fresh Vultr VX1 with Ubuntu 24.04, and built the cluster
+without a correction: kernel 6.17, virtax 0.1.21, `/dev/kvm` and nested
+virtualisation still there after its one reboot, and the API listening on
+127.0.0.1 only, which we checked from outside.
 
 What `npm start` reads from the environment:
 

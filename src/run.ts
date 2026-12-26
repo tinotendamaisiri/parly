@@ -1,5 +1,5 @@
 /**
- * The real run: one machine per new state, on virtax.
+ * The real run: one fork per action, on virtax.
  *
  * Reads VIRTAX_API and VIRTAX_API_KEY from the environment. Point VIRTAX_API
  * at an SSH tunnel, not at the server's public address: the API speaks plain
