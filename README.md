@@ -363,6 +363,33 @@ The install script makes the API listen only on the server itself, so port
 7400 never faces the internet and the tunnel reaches it from the server's
 side. The machines need no internet of their own.
 
+## Where it falls down
+
+**If the computer driving the search loses its connection, the machines keep
+running.** This happened to us: a laptop driving a depth-4 run slept, the
+tunnel went with it, and Parly could not reach the API to clean up. It
+noticed, tried, failed, exited with code 1 and named in its last line the
+seven machines and one network it could not remove. Nothing on the server
+restarted or broke, and nothing was wrong with the run; those seven machines
+simply kept running until someone removed them, which is a bill rather than a
+fault.
+
+Every machine a run makes carries that run's tag in its name, so they are
+easy to find and remove afterwards by hand, and the run's last line names
+them. What would fix it properly is a machine that expires by itself, and
+virtax 0.1.21 has no such option on `machine.create`, so Parly cannot ask for
+one. Until it does, a long run wants a driver that will not sleep.
+
+**The depth-6 search does not finish against virtax's fake control plane.**
+Node's HTTP/2 client gives up after about a thousand cancelled streams, which
+is a property of the fake and the client rather than of Parly or a cluster;
+depth 6 on a real cluster is untested, and nothing here claims it.
+
+**The limits on a run are the server's, not the search's.** The figures
+above were measured at eight machines at once because that is what 7.7 GiB
+holds at 512 MiB each. Nothing here says what Parly does on a large cluster,
+because we have not had one.
+
 ## What is new, and what was not
 
 Everything here was written for this hackathon, from 25 December onwards: no
