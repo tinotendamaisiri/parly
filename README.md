@@ -143,10 +143,9 @@ order are real. The control plane and the memory are not, so a refusal here
 is the fake's, not a cluster's. The fake runs nothing inside a machine, so a
 stand-in supplies what the simulator would hold, and the vessel check passes
 there without proving anything about forking. It did once catch that stand-in
-handing a child the
-wrong memory, which is the half of the claim a fake can test: the check
-fires when inheritance is missing. Whether a real fork carries it needs the
-server.
+handing a child the wrong memory, which is the half of the claim a fake can
+test: the check fires when inheritance is missing. Whether a real fork
+carries it needs the server.
 
 `npm run check:fork` checks the two things a fake cluster cannot: that the
 child is created from the point just captured, and that the fork copies the

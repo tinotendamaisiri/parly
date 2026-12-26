@@ -28,10 +28,26 @@ type Run = { at?: string; bootId?: string; depth?: unknown; maxLive?: unknown };
 
 const [, , input = "run.jsonl", output = "graph.svg"] = process.argv;
 
-const lines: Line[] = readFileSync(input, "utf8")
-  .split("\n")
-  .filter((one) => one.trim() !== "")
-  .map((one) => JSON.parse(one));
+let text: string;
+try {
+  text = readFileSync(input, "utf8");
+} catch (err) {
+  console.error(`cannot read the log ${input}: ${(err as Error).message}`);
+  process.exit(1);
+}
+
+// A run stopped while writing leaves half a line at the end. That line is
+// counted and reported, and the rest of the run is still drawn.
+let unreadable = 0;
+const lines: Line[] = [];
+for (const one of text.split("\n")) {
+  if (one.trim() === "") continue;
+  try {
+    lines.push(JSON.parse(one));
+  } catch {
+    unreadable += 1;
+  }
+}
 
 // The run's own line: its settings and the boot id of the machine that
 // booted. The caption carries them, so a picture can be tied to the run it
@@ -61,11 +77,26 @@ for (const line of lines) {
   }
 }
 
+const caption = [
+  `${nodes.size} states kept, ${merges.length} branches merged back`,
+  run.depth === undefined ? undefined : `depth ${run.depth}`,
+  run.maxLive === undefined ? undefined : `at most ${run.maxLive} machines`,
+  !runLine
+    ? "settings unknown, the log has no run line"
+    : run.bootId === undefined
+      ? "no machines, the stand-in"
+      : `boot ${run.bootId}`,
+  run.at,
+]
+  .filter((one) => one !== undefined)
+  .join("  |  ");
+
 const widest = Math.max(...byDepth.values(), 1);
 const stepX = 190;
 const stepY = 26;
-const width = (Math.max(...[...byDepth.keys()], 0) + 2) * stepX;
-const height = (widest + 2) * stepY;
+// Wide enough for the columns, and for the caption under a shallow search.
+const width = Math.max((Math.max(...[...byDepth.keys()], 0) + 2) * stepX, caption.length * 7 + 24);
+const height = (widest + 3) * stepY;
 
 const at = (key: string) => {
   const node = nodes.get(key);
@@ -110,17 +141,8 @@ for (const [, node] of nodes) {
   parts.push(`<circle cx="${x}" cy="${y}" r="3" fill="#6fd3a0"/>`);
 }
 
-const caption = [
-  `${nodes.size} states kept, ${merges.length} branches merged back`,
-  run.depth === undefined ? undefined : `depth ${run.depth}`,
-  run.maxLive === undefined ? undefined : `at most ${run.maxLive} machines`,
-  run.bootId === undefined ? "no machines, the stand-in" : `boot ${run.bootId}`,
-  run.at,
-]
-  .filter((one) => one !== undefined)
-  .join("  |  ");
-
 parts.push(
+  `<text x="12" y="${height - 28}"><tspan fill="#6fd3a0">state</tspan><tspan dx="14" fill="#6b8299">first route to it</tspan><tspan dx="14" fill="#f0a03c">another route to it, merged</tspan></text>`,
   `<text x="12" y="${height - 12}" fill="#8b93a1">${caption}</text>`,
   "</svg>",
 );
@@ -129,6 +151,9 @@ writeFileSync(output, parts.join("\n"));
 console.log(
   `${output}: ${nodes.size} states, ${edges.length} edges, ${merges.length} merges, from ${lines.length} logged lines`,
 );
+if (unreadable > 0) {
+  console.log(`${unreadable} lines could not be read, so they are not drawn: the log is incomplete`);
+}
 if (skipped > 0) {
   console.log(`${skipped} lines named a state this log does not hold, so they are not drawn: the log is incomplete`);
 }
