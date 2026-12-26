@@ -119,7 +119,7 @@ for (const edge of edges) {
     continue;
   }
   parts.push(
-    `<path d="M ${from.x} ${from.y} C ${(from.x + to.x) / 2} ${from.y}, ${(from.x + to.x) / 2} ${to.y}, ${to.x} ${to.y}" fill="none" stroke="#3b4a5a" stroke-width="0.8"/>`,
+    `<path d="M ${from.x} ${from.y} C ${(from.x + to.x) / 2} ${from.y}, ${(from.x + to.x) / 2} ${to.y}, ${to.x} ${to.y}" fill="none" stroke="#6b8299" stroke-width="0.8"/>`,
   );
 }
 
