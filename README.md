@@ -201,8 +201,10 @@ the disk, 264 ms from create to running. Those are this server's numbers,
 measured over a tunnel, not virtax's.
 
 Memory was the reason for the limit of 8 rather than the default 24: 24
-machines at 512 MiB is 12 GiB on a host with 7.7 GiB. In the run itself, 8
-machines came to about 1.9 GiB, because copies share most of their memory.
+machines at 512 MiB is 12 GiB on a host with 7.7 GiB. During the run the
+whole server, virtax included, was using about 1.9 GiB with 6 machines up,
+far less than 512 MiB for each: a fork shares its parent's memory until one
+of them writes to it.
 
 `vx node list` reported this cluster's ingress node as dead. Parly does not
 use ingress and the run was unaffected; we did not find out why.
@@ -277,6 +279,7 @@ every machine under it.
 | `test/cleanup.ts` | Makes calls fail and stops part way, and counts what the teardown leaves behind |
 | `src/eventlog.ts` | Writes every event of a run, with times, one JSON object a line |
 | `tools/graph.ts` | Draws the search graph from that log, so the picture is of the real run |
+| `runs/2026-12-26-depth3/` | The log of the real depth-3 run above and the graph drawn from it. Redraw it with no server: `node --experimental-strip-types tools/graph.ts runs/2026-12-26-depth3/run.jsonl graph.svg` |
 | `src/env.ts` | Reads whole numbers from the environment, so a typo is a complaint |
 | `src/run.ts` | The runner against a real cluster |
 | `scripts/install.sh` | Builds the whole cluster on a bare server from nothing |
@@ -311,8 +314,8 @@ npm ci && npm start
 `scripts/install.sh all` ran on a real server for the first time on 26
 December 2026, on a fresh Vultr VX1 with Ubuntu 24.04, and built the cluster
 without a correction: kernel 6.17, virtax 0.1.21, `/dev/kvm` and nested
-virtualisation still there after its one reboot, and the API listening on
-127.0.0.1 only, which we checked from outside.
+virtualisation still there after its one reboot, and port 7400 closed when we
+tried it from outside.
 
 What `npm start` reads from the environment:
 

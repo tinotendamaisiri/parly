@@ -5,6 +5,7 @@
 node_modules/
 .env*
 *.log
-# Event logs from a run (PARLY_LOG). Add an exception if one is published.
+# Event logs from a run (PARLY_LOG), except the ones published in runs/.
 *.jsonl
+!runs/**/*.jsonl
 .DS_Store
