@@ -2,6 +2,12 @@
 
 **A search that forks a live machine for every action, and merges the branches that reach the same state.**
 
+An AI agent can try thousands of paths. Many end in the same place. Parly
+stops paying for the same place twice.
+
+What it runs here is a simulated mix of ingredients. Coding agents and app
+testing are ideas we have not built.
+
 Built on [virtax](https://virtax.dev) for the virtax hackathon, December 2026.
 
 ## The problem
