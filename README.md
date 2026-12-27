@@ -39,7 +39,10 @@ than models for a long time.
 each process's globals, heap and stack, computing a small signature of every
 state and skipping any signature it has seen, with a hand-written traversal to
 make equivalent heaps hash alike; it found 34 errors in three AODV
-implementations that way.
+implementations that way. The same pattern reaches real systems elsewhere:
+[MET](https://arxiv.org/abs/2204.14129) drives real implementations of
+replicated data types through systematically permuted message orders taken
+from a model checker.
 So the idea of collapsing duplicate states is not ours and we do not claim it.
 What we did not find is anyone doing it with whole virtual machines, forked
 while running, where a duplicate costs not a slot in a hash table but a live
