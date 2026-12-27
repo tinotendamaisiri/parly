@@ -399,7 +399,8 @@ address, never the public one, so nothing is edited by hand.
 The API has no TLS, so reach it through the SSH tunnel above and never point
 `VIRTAX_API` at the server's public address: the key would go in the clear.
 The install script keeps the API off the public address, so port 7400 never
-faces the internet and the tunnel reaches it from the server's side. The machines need no internet of their own.
+faces the internet and the tunnel reaches it from the server's side. The
+machines need no internet of their own.
 
 ## Where it falls down
 
