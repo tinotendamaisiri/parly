@@ -33,8 +33,10 @@ Parly needs fewer of them.
 2. To try an action, the branch is **forked**: a point captures memory, CPUs,
    devices and disks at one instant, and a second machine starts from that
    point. Nothing is copied up front, because the point and the disk under it
-   are copy-on-write, and the child carries on with the simulator loaded and
-   the full history applied. A fork replays nothing.
+   are copy-on-write: the disk copy a fork makes takes about 125 ms on our
+   server, which is the cost of asking for it rather than of moving a disk's
+   worth of bytes. The child carries on with the simulator loaded and the
+   full history applied, and replays nothing.
 3. The child applies the action and reports its state.
 4. The state is reduced to a **canonical key** that ignores the path: the
    component amounts, sorted and bucketed to a tolerance, plus any observables
@@ -136,7 +138,9 @@ machines left behind       0          0
 A shallower run matches too: at a depth limit of 3 both take 105 actions,
 find 56 states and merge 50 branches back. Capped at three machines it still
 finds all 56, paying 20 rebuilds, so the rebuild path goes through the real
-client too.
+client too. Those two are `PARLY_FULL=1 npm run check:sdk -- 3` and the same
+with `PARLY_MAX_LIVE=3`: the check scripts take their depth as an argument,
+and `PARLY_DEPTH` moves only `npm start`.
 
 What that does and does not show: the client is real, and the calls and their
 order are real. The control plane and the memory are not, so a refusal here
@@ -145,7 +149,7 @@ stand-in supplies what the simulator would hold, and the vessel check passes
 there without proving anything about forking. It did once catch that stand-in
 handing a child the wrong memory, which is the half of the claim a fake can
 test: the check fires when inheritance is missing. Whether a real fork
-carries it needs the server.
+carries it is shown on the server, below.
 
 `npm run check:fork` checks the two things a fake cluster cannot: that the
 child is created from the point just captured, and that the fork copies the
@@ -157,15 +161,18 @@ either; on a real cluster only one gives a sound machine.
 
 After teardown the cluster holds no machines, no disks and no points. A fork
 that fails part way takes back the disk and the point it made, and anything
-the cluster refuses to take back is named in the run's last line rather than
-quietly left running.
+the cluster refuses to take back is named in a warning rather than quietly
+left running.
 
-Ctrl-C does the same. In the one run we interrupted on the real cluster, a
-depth-3 search stopped by hand 47.8 s in, with eight machines, eight disks
-and a network up, printed "stopping, handing the machines back", and ended
+Ctrl-C does the same. Three runs on the real cluster were interrupted by a
+Ctrl-C sent through a real terminal. The first was a depth-3 search stopped
+47.8 s in, with eight machines, eight disks and a network listed twenty
+seconds earlier; it printed "stopping, handing the machines back" and ended
 3.0 s later with exit code 130, leaving the cluster with no machines, disks,
-points or networks. That is one interruption at one moment rather than a
-proof about every moment. It also prints "already handing the machines back,
+points or networks. Two more, interrupted about six seconds after the root
+booted, ended the same way in 2.1 s and 1.8 s. Three interruptions are not a
+proof about every moment, but each of them handed everything back. A run
+interrupted this way also prints "already handing the machines back,
 please wait" from a single press, because the signal reaches the runner
 twice when it is started through npm; the guard that makes the second press
 harmless is why that line exists.
@@ -351,6 +358,14 @@ What `npm start` reads from the environment:
 | `PARLY_IMAGE` | `docker.io/library/node:22-slim` | the image the root machine boots |
 | `PARLY_LOG` | unset | a path to write every event to, with times |
 
+The default limit of 24 machines wants more memory than a small server has.
+The two runs reported above, on a server with 8 GiB, were:
+
+```
+PARLY_DEPTH=3 PARLY_FULL=1 PARLY_MAX_LIVE=8 PARLY_LOG=run.jsonl npm start
+PARLY_DEPTH=4 PARLY_FULL=1 PARLY_MAX_LIVE=8 PARLY_LOG=run.jsonl npm start
+```
+
 One limit is not an environment variable: the search stops at 500 distinct
 states. It is a guard rather than a setting that bites, since depth 5 finds
 256 states and depth 6 finds 474, but if it is ever reached the run says
@@ -378,14 +393,13 @@ Secure Boot, memory and the network card, and changes nothing. `all` is meant
 for a fresh server: it updates Ubuntu, installs a 6.17 kernel and reboots
 once, waiting for the server to come back and refusing to carry on if it
 returns on the old kernel. It finds the network card, writes the cluster file
-itself and sets the API to listen on the server's loopback address only, so
-nothing is edited by hand.
+itself and sets the API to listen on loopback and the cluster's own private
+address, never the public one, so nothing is edited by hand.
 
 The API has no TLS, so reach it through the SSH tunnel above and never point
 `VIRTAX_API` at the server's public address: the key would go in the clear.
-The install script makes the API listen only on the server itself, so port
-7400 never faces the internet and the tunnel reaches it from the server's
-side. The machines need no internet of their own.
+The install script keeps the API off the public address, so port 7400 never
+faces the internet and the tunnel reaches it from the server's side. The machines need no internet of their own.
 
 ## Where it falls down
 
