@@ -16,9 +16,10 @@ An agent exploring a space of experiments, say mixing reagents or DNA variants,
 branches on every choice. Each branch needs its own running environment,
 because the simulator holds state in memory that cannot be rolled back cheaply.
 
-Forking a machine per branch is now well understood. We found no system that
-does the other half: **different paths constantly arrive at the same
-state.** Adding B then C gives the same mixture as adding C then B. Every one
+Forking a machine per branch is now well understood. We found no system for
+forking live machines that does the other half: **different paths constantly
+arrive at the same state.** Adding B then C gives the same mixture as adding
+C then B. Every one
 of those duplicates costs a machine and, far worse, costs the entire subtree
 underneath it, explored again from scratch.
 
@@ -38,7 +39,7 @@ than models for a long time.
 each process's globals, heap and stack, computing a small signature of every
 state and skipping any signature it has seen, with a hand-written traversal to
 make equivalent heaps hash alike; it found 34 errors in three AODV
-implementations that way. State merging in symbolic execution is older still.
+implementations that way.
 So the idea of collapsing duplicate states is not ours and we do not claim it.
 What we did not find is anyone doing it with whole virtual machines, forked
 while running, where a duplicate costs not a slot in a hash table but a live
