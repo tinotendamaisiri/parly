@@ -445,10 +445,12 @@ does: it holds amounts, not a history, so two orders of the same reagents are
 genuinely the same vessel. Many interesting things do not. We tested this
 rather than assuming it, on seven small rule-based trading agents given a
 tree of market events in different orders, and counted how much merging would
-save. An agent that never trades merges almost everything; an agent that
-keeps a short summary of what it has seen merges 0 to 2% once an event where
-nothing happens is removed; an agent that remembers every price it has seen
-merges nothing at all, because its memory records the route. Rounding the
+save. With events where nothing happens left out, five events deep, merging
+saved 91.5% of the steps for an agent that never trades, and 57.2% for one
+that sells after a fall and never buys back. For the four that keep trading
+on a rule and a limited memory, or none, it saved 0 to 2%: they trade at
+different prices along the way, so even their cash records the route. For one
+that remembers every price it saved nothing. Rounding the
 states until they match does raise the figure, and that is exactly the
 rigging a reader should not trust. So Parly suits a search whose states are
 positions, not journeys, and that is a property of the thing being explored
