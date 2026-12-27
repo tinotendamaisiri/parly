@@ -160,6 +160,16 @@ that fails part way takes back the disk and the point it made, and anything
 the cluster refuses to take back is named in the run's last line rather than
 quietly left running.
 
+Ctrl-C does the same. In the one run we interrupted on the real cluster, a
+depth-3 search stopped by hand 47.8 s in, with eight machines, eight disks
+and a network up, printed "stopping, handing the machines back", and ended
+3.0 s later with exit code 130, leaving the cluster with no machines, disks,
+points or networks. That is one interruption at one moment rather than a
+proof about every moment. It also prints "already handing the machines back,
+please wait" from a single press, because the signal reaches the runner
+twice when it is started through npm; the guard that makes the second press
+harmless is why that line exists.
+
 `npm run check:cleanup` makes calls fail, loses replies and stops part way, on
 the fake cluster, and counts what is left. In one of its eight cases the
 teardown cannot list the disks, so it cannot finish: it says so and leaves the
@@ -395,11 +405,6 @@ easy to find and remove afterwards by hand, and the run's warning names
 them. What would fix it properly is a machine that expires by itself, and
 virtax 0.1.21 has no such option on `machine.create`, so Parly cannot ask
 for one. Until it does, a long run wants a driver that will not sleep.
-
-**Stopping a run with Ctrl-C has not been tried on a real cluster.** The
-runner catches the signal and hands the machines back, and that path is
-exercised against the fake control plane, but no real run has been
-interrupted by hand, so take it as untested there.
 
 **The depth-6 search does not finish against virtax's fake control plane.**
 Node's HTTP/2 client gives up after about a thousand cancelled streams, which
