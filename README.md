@@ -28,10 +28,22 @@ container, [StateFork](https://arxiv.org/abs/2609.38648) separates the
 exploration policy from how state is saved and restored, and
 [PicoVMs](https://arxiv.org/abs/2612.16603) is a machine design for branching
 and replaying environments. They provide the branching; we found none that
-describes merging live branches that reach the same state. State merging is
-well studied in program analysis, and we found no system applying it to live
-virtual machines. That is the pitch in one line: they make forks cheap, and
-Parly needs fewer of them.
+describes merging live branches that reach the same state.
+
+Skipping a state you have already reached is, by contrast, the standard
+method of model checking, and it has been done on real implementations rather
+than models for a long time.
+[CMC](https://www.usenix.org/legacy/events/osdi02/tech/musuvathi.html)
+(OSDI 2002) model-checks unmodified C implementations by saving and restoring
+each process's globals, heap and stack, computing a small signature of every
+state and skipping any signature it has seen, with a hand-written traversal to
+make equivalent heaps hash alike; it found 34 errors in three AODV
+implementations that way. State merging in symbolic execution is older still.
+So the idea of collapsing duplicate states is not ours and we do not claim it.
+What we did not find is anyone doing it with whole virtual machines, forked
+while running, where a duplicate costs not a slot in a hash table but a live
+machine and every machine beneath it. That is the pitch in one line: they
+make forks cheap, and Parly needs fewer of them.
 
 ## What Parly does
 
