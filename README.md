@@ -36,7 +36,7 @@ method of model checking, and it has been done on real implementations rather
 than models for a long time.
 [CMC](https://www.usenix.org/legacy/events/osdi02/tech/musuvathi.html)
 (OSDI 2002) model-checks unmodified C implementations by saving and restoring
-each process's globals, heap and stack, computing a small signature of every
+each process's state, computing a small signature of every
 state and skipping any signature it has seen, with a hand-written traversal to
 make equivalent heaps hash alike; it found 34 errors in three AODV
 implementations that way. The same pattern reaches real systems elsewhere:
@@ -181,7 +181,8 @@ moved past the memory in the point, and a machine resumed from memory of one
 moment with files of another can find its files broken. The fake accepts
 either; on a real cluster only one gives a sound machine.
 
-After teardown the cluster holds no machines, no disks and no points. A fork
+After teardown the cluster holds no machines, no disks, no points and no
+networks. A fork
 that fails part way takes back the disk and the point it made, and anything
 the cluster refuses to take back is named in a warning rather than quietly
 left running.
@@ -311,11 +312,11 @@ the same thing either way. Parly throws the route away when deciding what a
 state is, so the two become one node with two arrows into it, and the work
 underneath is done once.
 
-Program analysis has done this for years, where it is called state merging,
-because the same explosion happens when exploring the paths of a program. We
-found no system doing it with live virtual machines, where the gain is
-larger: a duplicate costs not just a slot in a queue but a whole machine, and
-every machine under it.
+Model checkers have done this for years, as credited above, because the same
+explosion happens when exploring the paths of a program. We found no system
+doing it with live virtual machines, where the gain is larger: a duplicate
+costs not just a slot in a table but a whole machine, and every machine under
+it.
 
 ## What this repo contains
 
@@ -335,7 +336,7 @@ every machine under it.
 | `runs/2026-12-26-depth4/` | The same for the real depth-4 run, on the same server at the same limit |
 | `src/env.ts` | Reads whole numbers from the environment, so a typo is a complaint |
 | `src/run.ts` | The runner against a real cluster |
-| `scripts/install.sh` | Builds the whole cluster on a bare server from nothing |
+| `scripts/install.sh` | Prepares a bare server, writes the cluster file and runs virtax's own installer |
 
 ## Running it
 
@@ -369,6 +370,13 @@ December 2026, on a fresh Vultr VX1 with Ubuntu 24.04, and built the cluster
 without a correction: kernel 6.17, virtax 0.1.21, `/dev/kvm` and nested
 virtualisation still there after its one reboot, and port 7400 closed when we
 tried it from outside.
+
+One caution about versions. Everything reported here ran with virtax 0.1.21
+on both sides: the cluster and the SDK this repo pins. The install script
+asks for the latest virtax rather than that version, and the latest has moved
+on since, so a run today pairs a newer cluster with the pinned SDK, which we
+have not tried. To reproduce our figures exactly, set `version = "0.1.21"` in
+the `cluster.toml` the script writes.
 
 What `npm start` reads from the environment:
 
