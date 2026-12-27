@@ -280,6 +280,7 @@ every machine under it.
 | `src/eventlog.ts` | Writes every event of a run, with times, one JSON object a line |
 | `tools/graph.ts` | Draws the search graph from that log, so the picture is of the real run |
 | `runs/2026-12-26-depth3/` | The log of the real depth-3 run above and the graph drawn from it. Redraw it with no server: `node --experimental-strip-types tools/graph.ts runs/2026-12-26-depth3/run.jsonl graph.svg` |
+| `runs/2026-12-26-depth4/` | The same for the real depth-4 run, on the same server at the same limit |
 | `src/env.ts` | Reads whole numbers from the environment, so a typo is a complaint |
 | `src/run.ts` | The runner against a real cluster |
 | `scripts/install.sh` | Builds the whole cluster on a bare server from nothing |
