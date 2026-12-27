@@ -371,12 +371,10 @@ without a correction: kernel 6.17, virtax 0.1.21, `/dev/kvm` and nested
 virtualisation still there after its one reboot, and port 7400 closed when we
 tried it from outside.
 
-One caution about versions. Everything reported here ran with virtax 0.1.21
-on both sides: the cluster and the SDK this repo pins. The install script
-asks for the latest virtax rather than that version, and the latest has moved
-on since, so a run today pairs a newer cluster with the pinned SDK, which we
-have not tried. To reproduce our figures exactly, set `version = "0.1.21"` in
-the `cluster.toml` the script writes.
+Everything reported here ran with virtax 0.1.21 on both sides, and the
+install script installs that release: the same installer, the same cluster
+and the same SDK this repo pins. Set `VIRTAX_RELEASE` to try another; we
+have not.
 
 What `npm start` reads from the environment:
 

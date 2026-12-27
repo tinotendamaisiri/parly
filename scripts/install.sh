@@ -20,6 +20,9 @@ HOST="${TARGET#*@}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="${WORK:-$ROOT/.virtax}"
 POOL_SIZE="${POOL_SIZE:-64GiB}"
+# The release this repo was measured against, for the installer, the cluster
+# and the SDK alike. Override it to try another; we have not.
+VIRTAX_RELEASE="${VIRTAX_RELEASE:-0.1.21}"
 KERNEL_PACKAGE="${KERNEL_PACKAGE:-linux-generic-6.17}"
 MIN_KERNEL=6.17
 SSH=(ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10)
@@ -103,13 +106,13 @@ write_config() {
   cd "$WORK"
   if [ ! -x ./virtax-install ]; then
     curl -fsSL https://storage.googleapis.com/virtax-releases/install-virtax-install.sh -o get-virtax-install.sh
-    VIRTAX_INSTALL_DIR="$WORK" sh get-virtax-install.sh
+    VIRTAX_VERSION="$VIRTAX_RELEASE" VIRTAX_INSTALL_DIR="$WORK" sh get-virtax-install.sh
   fi
   if [ -e cluster.toml ]; then cp -p cluster.toml "cluster.toml.$(date +%Y%m%d-%H%M%S).bak"; fi
   cat > cluster.toml <<TOML
 [release]
 url = "https://storage.googleapis.com/virtax-releases"
-version = "latest"
+version = "$VIRTAX_RELEASE"
 
 [cluster]
 ssh = "$TARGET"
