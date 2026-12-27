@@ -82,8 +82,8 @@ a state whose machine was handed back is rebuilt by replaying its route. At
 depth 5 with 24 machines it takes 877 steps and 699 forks rather than 635 of
 each, because 64 rebuilds replay 242 steps. Against the tree search's 3,905
 that is 77.5% of the steps and 82.1% of the forks saved, not 83.7%. The run
-prints all three, because counting only the actions would hide the replays. Reproduce it with
-`PARLY_FULL=1 PARLY_MAX_LIVE=24 npm run check -- 5`.
+prints all three, because counting only the actions would hide the replays.
+Reproduce it with `PARLY_FULL=1 PARLY_MAX_LIVE=24 npm run check -- 5`.
 `npm start` uses a limit
 of 24 by default but also stops at the first target, where nothing is deep
 enough to be rebuilt, so the replays only appear with `PARLY_FULL=1`.
@@ -171,43 +171,54 @@ timings are in the next section.
 
 ### On a real server
 
-Run on 26 December 2026 on a Vultr VX1 with 2 vCPUs and 8 GiB, Ubuntu 24.04,
-kernel 6.17, virtax 0.1.21, built by `scripts/install.sh all`, driven from a
-laptop over an SSH tunnel, at a limit of 8 machines:
+Two runs on 26 December 2026, on a Vultr VX1 with 2 vCPUs and 8 GiB, Ubuntu
+24.04, kernel 6.17, virtax 0.1.21, built by `scripts/install.sh all`, driven
+from a laptop over an SSH tunnel. Both searched the whole space at a limit of
+8 machines of 512 MiB, so one table holds them:
 
 ```
-depth 3, whole space, limit 8 machines
-actions tried            105
-distinct states           56
-branches merged back      50
-states rebuilt            10
-forks                    115
-steps                    125
-machines started         116
-machines at once (most)    8
-forks that failed          0
-wall clock              225 s
+                          depth 3   depth 4
+actions tried                 105       280
+distinct states                56       127
+branches merged back           50       154
+states rebuilt                 10        40
+forks                         115       320
+steps                         125       390
+machines started              116       321
+machines at once (most)         8         8
+forks that failed               0         0
+wall clock                  225 s     612 s
 ```
 
-It found the same 56 states by the same first routes as the stand-in, and the
-same 50 merges, compared one by one from the two logs. Against the tree
-search's 155 actions that is 32.3% of the actions saved, 25.8% of the forks
-and 19.4% of the steps; the three differ because the 10 rebuilds replay
-steps, and all three are given for the reason the capped runs above give
-them.
+Each found the same states as the stand-in, by the same first routes, and
+merged the same branches: 56 and 50 at depth 3, 127 and 154 at depth 4,
+compared one by one from the two logs. Against the tree search's 155 and 780
+actions:
 
-A fork took 560 ms on average: 165 ms to capture the point, 130 ms to copy
-the disk, 264 ms from create to running. Those are this server's numbers,
-measured over a tunnel, not virtax's.
+```
+            actions saved   forks saved   steps saved
+depth 3             32.3%         25.8%         19.4%
+depth 4             64.1%         59.0%         50.0%
+```
 
-Memory was the reason for the limit of 8 rather than the default 24: 24
-machines at 512 MiB is 12 GiB on a host with 7.7 GiB. During the run the
-whole server, virtax included, was using about 1.9 GiB with 6 machines up,
-far less than 512 MiB for each: a fork shares its parent's memory until one
-of them writes to it.
+The three columns differ because a state whose machine was handed back is
+rebuilt by replaying its route: 10 rebuilds at depth 3, 40 at depth 4. All
+three are given for the reason the capped runs above give them, and the
+saving still grows with depth on every one of them.
+
+A fork took 560 ms on average at depth 3 and 543 ms at depth 4: about 165 ms
+to capture the point, 125 ms to copy the disk, 260 ms from create to running.
+Those are this server's numbers, measured over a tunnel, not virtax's.
+
+The limit of 8 rather than the default 24 was a choice, not a measurement: 24
+machines at 512 MiB each would be 12 GiB on a host with 7.7 GiB, so we stayed
+well inside. In the event there was room to spare. Sampling the whole server
+every three seconds through the depth-4 run, virtax included, memory peaked
+at 2.1 GiB with 8 machines alive, far less than 512 MiB apiece, because a
+fork shares its parent's memory until one of them writes to it.
 
 `vx node list` reported this cluster's ingress node as dead. Parly does not
-use ingress and the run was unaffected; we did not find out why.
+use ingress and the runs were unaffected; we did not find out why.
 
 ## Does a fork really carry the vessel?
 
@@ -237,10 +248,12 @@ the capture, intact. Afterwards the two moved apart, 3 and 4, and a fork of
 the fork carried on from 4. That last part matters as much as the first: a
 fork that inherits but cannot then diverge would be useless for a search.
 
-In the depth-3 run above, all 125 steps passed the check and every machine
-reported the one boot id, `53b9abe6-6605-4da9-b66f-6ad8035cb89f`. On the fake
-control plane the memory is simulated, so the check passes there without
-proving anything; on the server it is the claim, tested 125 times.
+Across the two runs above, all 515 steps passed the check, and within each
+run every machine reported that run's one boot id:
+`53b9abe6-6605-4da9-b66f-6ad8035cb89f` at depth 3 and
+`88353ac0-584f-453c-81fc-56725e7f7d43` at depth 4. On the fake control plane
+the memory is simulated, so the check passes there without proving anything;
+on the server it is the claim, tested 515 times.
 
 ### Where routes genuinely differ
 
@@ -373,13 +386,20 @@ noticed, tried, failed, exited with code 1 and named in a warning the seven
 machines and one network it could not remove. Nothing on the server
 restarted or broke, and nothing was wrong with the run; those seven machines
 simply kept running, holding the server's memory, until we removed them more
-than ten hours later.
+than ten hours later. The same search, run again on the same server with the
+laptop kept awake, finished and handed everything back: it is the depth-4
+column above.
 
 Every machine a run makes carries that run's tag in its name, so they are
 easy to find and remove afterwards by hand, and the run's warning names
 them. What would fix it properly is a machine that expires by itself, and
 virtax 0.1.21 has no such option on `machine.create`, so Parly cannot ask
 for one. Until it does, a long run wants a driver that will not sleep.
+
+**Stopping a run with Ctrl-C has not been tried on a real cluster.** The
+runner catches the signal and hands the machines back, and that path is
+exercised against the fake control plane, but no real run has been
+interrupted by hand, so take it as untested there.
 
 **The depth-6 search does not finish against virtax's fake control plane.**
 Node's HTTP/2 client gives up after about a thousand cancelled streams, which
