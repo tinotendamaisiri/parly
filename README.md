@@ -440,6 +440,22 @@ them. What would fix it properly is a machine that expires by itself, and
 virtax 0.1.21 has no such option on `machine.create`, so Parly cannot ask
 for one. Until it does, a long run wants a driver that will not sleep.
 
+**Merging only pays when the state forgets how it got there.** A mixture
+does: it holds amounts, not a history, so two orders of the same reagents are
+genuinely the same vessel. Many interesting things do not. We tested this
+rather than assuming it, on seven small rule-based trading agents given a
+tree of market events in different orders, and counted how much merging would
+save. An agent that never trades merges almost everything; an agent that
+keeps a short summary of what it has seen merges 0 to 2% once an event where
+nothing happens is removed; an agent that remembers every price it has seen
+merges nothing at all, because its memory records the route. Rounding the
+states until they match does raise the figure, and that is exactly the
+rigging a reader should not trust. So Parly suits a search whose states are
+positions, not journeys, and that is a property of the thing being explored
+rather than something Parly can fix. (That experiment is a throwaway script
+rather than part of this repo; it is reported here because it argues against
+us, not for us.)
+
 **The depth-6 search does not finish against virtax's fake control plane.**
 Node's HTTP/2 client gives up after about a thousand cancelled streams, which
 is a property of the fake and the client rather than of Parly or a cluster;
