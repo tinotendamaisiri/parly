@@ -371,6 +371,10 @@ without a correction: kernel 6.17, virtax 0.1.21, `/dev/kvm` and nested
 virtualisation still there after its one reboot, and port 7400 closed when we
 tried it from outside.
 
+The script asked for the latest release then, which was 0.1.21; it now names
+that version, and that change has been dry-run but not run again on a fresh
+server.
+
 Everything reported here ran with virtax 0.1.21 on both sides, and the
 install script installs that release: the same installer, the same cluster
 and the same SDK this repo pins. Set `VIRTAX_RELEASE` to try another; we
