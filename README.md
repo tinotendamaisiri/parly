@@ -481,6 +481,11 @@ above were measured at eight machines at once, a limit we chose to stay well
 inside 7.7 GiB at 512 MiB each, not one we found by reaching it. Nothing
 here says what Parly does on a large cluster, because we have not had one.
 
+## Licence
+
+MIT, in `LICENSE`. The virtax SDK and the packages it depends on keep their
+own licences.
+
 ## What is new, and what was not
 
 Everything here was written for this hackathon, from 25 December onwards: no

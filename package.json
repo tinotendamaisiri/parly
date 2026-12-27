@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "license": "MIT",
   "description": "A search that forks a live machine for every action, and merges the branches that reach the same state.",
   "scripts": {
     "check": "node --experimental-strip-types test/local-run.ts",
